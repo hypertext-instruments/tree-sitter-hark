@@ -88,7 +88,7 @@ hx --grammar build
 
 ## Zed
 
-Zed loads grammars only through extensions, and there is none for HARK yet.
+Install the [zed-hark](https://github.com/hypertext-instruments/zed-hark) extension.
 
 ## Development
 
