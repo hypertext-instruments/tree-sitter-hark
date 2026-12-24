@@ -62,9 +62,11 @@ too.
 
 ## Helix
 
-Add this to `~/.config/helix/languages.toml`:
+Add this to `~/.config/helix/languages.toml`, with the first line at the very top of the file:
 
 ```toml
+use-grammars = { only = ["hark"] }
+
 [[language]]
 name = "hark"
 scope = "source.hark"
@@ -78,6 +80,9 @@ name = "hark"
 source = { git = "https://github.com/hypertext-instruments/tree-sitter-hark", rev = "main" }
 ```
 
+The first line keeps the commands below from downloading the grammars of all other languages,
+which Helix already has.
+
 Helix keeps its queries apart from the grammar, under its own names. From a clone of this
 repository:
 
@@ -88,7 +93,8 @@ hx --grammar fetch
 hx --grammar build
 ```
 
-`hx --health hark` shows whether it worked.
+`hx --health hark` shows whether it worked. On some systems, such as Arch Linux, the command is
+`helix` and not `hx`.
 
 For errors, warnings and formatting when saving, use HARK's
 [language server](https://github.com/hypertext-instruments/hark/blob/main/crates/hark-lsp/README.md)
