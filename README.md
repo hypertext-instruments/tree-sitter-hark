@@ -56,6 +56,10 @@ cp queries/*.scm "$site/queries/hark/"
 To fold by section, also set `vim.wo.foldmethod = "expr"` and
 `vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"` in the callback.
 
+For errors, warnings and formatting, set up HARK's
+[language server](https://github.com/hypertext-instruments/hark/blob/main/crates/hark-lsp/README.md#neovim)
+too.
+
 ## Helix
 
 Add this to `~/.config/helix/languages.toml`:
@@ -85,6 +89,28 @@ hx --grammar build
 ```
 
 `hx --health hark` shows whether it worked.
+
+For errors, warnings and formatting when saving, use HARK's
+[language server](https://github.com/hypertext-instruments/hark/blob/main/crates/hark-lsp/README.md)
+too. It is part of the `hark` command, version 0.2.0 or newer:
+
+```bash
+cargo install --locked hark-cli
+```
+
+In `languages.toml`, add the server, and the last two lines here to the `[[language]]` from above:
+
+```toml
+[language-server.hark]
+command = "hark"
+args = ["lsp"]
+
+[[language]]
+name = "hark"
+# ...
+language-servers = ["hark"]
+auto-format = true
+```
 
 ## Zed
 
