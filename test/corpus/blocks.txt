@@ -1,0 +1,124 @@
+==================
+Loop over patterns
+==================
+
+const x = for all of ($a*): ($ at 0)
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (for_expression
+      quantifier: (quantifier)
+      patterns: (pattern_set
+        (pattern_wildcard))
+      body: (parenthesized_expression
+        (pattern_test
+          pattern: (pattern_identifier)
+          offset: (number))))))
+
+==================
+Loop over values
+==================
+
+const x = for 2 k, v in headers: (k == v)
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (for_expression
+      quantifier: (quantifier
+        (number))
+      variable: (identifier)
+      variable: (identifier)
+      source: (identifier)
+      body: (parenthesized_expression
+        (binary_expression
+          left: (identifier)
+          right: (identifier))))))
+
+==================
+Loop over a range
+==================
+
+const x = for any i in (0..3): (i > 1)
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (for_expression
+      quantifier: (quantifier)
+      variable: (identifier)
+      source: (range
+        low: (number)
+        high: (number))
+      body: (parenthesized_expression
+        (binary_expression
+          left: (identifier)
+          right: (number))))))
+
+==================
+Sequence
+==================
+
+const x = a -> b -> c
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (sequence_expression
+      step: (identifier)
+      step: (identifier)
+      step: (identifier))))
+
+==================
+`within` ends at `and`
+==================
+
+const x = a -> b within 5s + 1 and c
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (binary_expression
+      left: (sequence_expression
+        step: (identifier)
+        step: (identifier)
+        within: (binary_expression
+          left: (number)
+          right: (number)))
+      right: (identifier))))
+
+==================
+Naming values
+==================
+
+const x = with a = 1, b = a + 1: (b > a)
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (with_expression
+      (binding
+        name: (identifier)
+        value: (number))
+      (binding
+        name: (identifier)
+        value: (binary_expression
+          left: (identifier)
+          right: (number)))
+      body: (parenthesized_expression
+        (binary_expression
+          left: (identifier)
+          right: (identifier))))))

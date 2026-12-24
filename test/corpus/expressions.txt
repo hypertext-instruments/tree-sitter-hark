@@ -1,0 +1,274 @@
+==================
+Loosest to tightest operators
+==================
+
+const x = not a or b and c == d + e * f ?? -g
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (binary_expression
+      left: (unary_expression
+        operand: (identifier))
+      right: (binary_expression
+        left: (identifier)
+        right: (binary_expression
+          left: (identifier)
+          right: (binary_expression
+            left: (identifier)
+            right: (binary_expression
+              left: (identifier)
+              right: (binary_expression
+                left: (identifier)
+                right: (unary_expression
+                  operand: (identifier))))))))))
+
+==================
+Subtraction groups to the left
+==================
+
+const x = a - b - c
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (binary_expression
+      left: (binary_expression
+        left: (identifier)
+        right: (identifier))
+      right: (identifier))))
+
+==================
+Fallback groups to the right
+==================
+
+const x = a ?? b ?? c
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (binary_expression
+      left: (identifier)
+      right: (binary_expression
+        left: (identifier)
+        right: (identifier)))))
+
+==================
+`not` covers a comparison
+==================
+
+const x = not a in b and c
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (binary_expression
+      left: (unary_expression
+        operand: (binary_expression
+          left: (identifier)
+          right: (identifier)))
+      right: (identifier))))
+
+==================
+Parentheses
+==================
+
+const x = (a or b) and c
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (binary_expression
+      left: (parenthesized_expression
+        (binary_expression
+          left: (identifier)
+          right: (identifier)))
+      right: (identifier))))
+
+==================
+Division is a backslash
+==================
+
+const x = a \ b
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (binary_expression
+      left: (identifier)
+      right: (identifier))))
+
+==================
+Ranges
+==================
+
+const x = a in (1..2 + 3)
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (binary_expression
+      left: (identifier)
+      right: (range
+        low: (number)
+        high: (binary_expression
+          left: (number)
+          right: (number))))))
+
+==================
+Paths and calls
+==================
+
+const x = entry.request.headers["x"][0].count(a, 1)
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (call_expression
+      function: (field_expression
+        object: (index_expression
+          object: (index_expression
+            object: (field_expression
+              object: (field_expression
+                object: (builtin)
+                field: (field_identifier))
+              field: (field_identifier))
+            index: (string
+              (string_content)))
+          index: (number))
+        field: (field_identifier))
+      arguments: (arguments
+        (identifier)
+        (number)))))
+
+==================
+Reserved words after a dot
+==================
+
+const x = q.all("id").in.rule
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (field_expression
+      object: (field_expression
+        object: (call_expression
+          function: (field_expression
+            object: (identifier)
+            field: (field_identifier))
+          arguments: (arguments
+            (string
+              (string_content))))
+        field: (field_identifier))
+      field: (field_identifier))))
+
+==================
+Lists and comprehensions
+==================
+
+const x = [[], [1, 2], [e.time for e in log.entries where e.time > 2s]]
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (list
+      (list)
+      (list
+        (number)
+        (number))
+      (list_comprehension
+        value: (field_expression
+          object: (identifier)
+          field: (field_identifier))
+        variable: (identifier)
+        source: (field_expression
+          object: (builtin)
+          field: (field_identifier))
+        filter: (binary_expression
+          left: (field_expression
+            object: (identifier)
+            field: (field_identifier))
+          right: (number))))))
+
+==================
+Numbers
+==================
+
+const x = [0x1F, 1.5, 10ms, 2s, 3m, 1h, 7d, 4KB, 1.5MB]
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (list
+      (number)
+      (number)
+      (number)
+      (number)
+      (number)
+      (number)
+      (number)
+      (number)
+      (number))))
+
+==================
+Strings
+==================
+
+const x = ["", "// no comment", "\" \\ \x4f \u{1F600}"]
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (list
+      (string)
+      (string
+        (string_content))
+      (string
+        (escape_sequence)
+        (string_content)
+        (escape_sequence)
+        (string_content)
+        (escape_sequence)
+        (string_content)
+        (escape_sequence)))))
+
+==================
+Regular expressions
+==================
+
+const x = a matches / a\/b[*] /is
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (binary_expression
+      left: (identifier)
+      right: (regex
+        pattern: (regex_pattern)
+        flags: (regex_flags)))))

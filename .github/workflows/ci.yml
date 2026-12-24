@@ -1,0 +1,61 @@
+name: CI
+
+# Third-party actions are pinned to commits rather than tags, because a tag can be moved.
+# Dependabot keeps the pins and their version comments current.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Another version may generate different files. After changing it, run `tree-sitter generate`.
+  TREE_SITTER_VERSION: 0.26.9
+  TREE_SITTER_SHA256: 9ce82137caa65864e7ca8b869fd391cef88c9bd2a01c4371b9c4dd26c2585efb
+  # The HARK release that the grammar follows.
+  HARK_VERSION: v0.1.0
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install tree-sitter
+        run: |
+          url=https://github.com/tree-sitter/tree-sitter/releases/download
+          curl -fsSL -o tree-sitter.gz "$url/v$TREE_SITTER_VERSION/tree-sitter-linux-x64.gz"
+          echo "$TREE_SITTER_SHA256  tree-sitter.gz" | sha256sum --check
+          mkdir -p "$HOME/.local/bin"
+          gunzip -c tree-sitter.gz > "$HOME/.local/bin/tree-sitter"
+          chmod +x "$HOME/.local/bin/tree-sitter"
+          rm tree-sitter.gz
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Check that the generated files are current
+        run: |
+          tree-sitter generate
+          scripts/helix-queries.sh
+          git add --intent-to-add .
+          git diff --exit-code --stat
+
+      - run: tree-sitter test
+
+      # The weekly run uses the newest rules, to notice syntax that the grammar lacks.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: hypertext-instruments/hark
+          ref: ${{ github.event_name == 'schedule' && 'main' || env.HARK_VERSION }}
+          path: hark
+          persist-credentials: false
+
+      - run: scripts/check-hark.sh hark

@@ -1,0 +1,42 @@
+==================
+A reserved word as a name
+:error
+==================
+
+const and = 1
+
+---
+
+
+
+==================
+A section out of order
+:error
+==================
+
+rule a { scope: log meta: x = 1 condition: true }
+
+---
+
+
+
+==================
+A rule after a broken one
+==================
+
+rule a { condition: == }
+
+rule b { condition: true }
+
+---
+
+(source_file
+  (rule_declaration
+    name: (identifier)
+    (ERROR
+      (condition_section
+        (ERROR)
+        (identifier)))
+    body: (rule_body
+      (condition_section
+        (boolean)))))

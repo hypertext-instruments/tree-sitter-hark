@@ -1,0 +1,51 @@
+include "common.hark"
+// <- keyword.import
+//      ^ string
+
+const STATIC = ["js", "\n"]
+// <- keyword
+//    ^ constant
+//             ^ punctuation.bracket
+//              ^ string
+//                     ^ string.escape
+
+private rule checkout : payment {
+// <- keyword.modifier
+//      ^ keyword
+//           ^ type
+//                      ^ label
+  meta:
+  // <- keyword
+    revision = 3
+//  ^ property
+//             ^ number
+  scope: log
+//       ^ constant.builtin
+  patterns:
+    $card = "card" nocase in request.body
+//  ^ variable.parameter
+//          ^ string
+//                 ^ attribute
+//                        ^ keyword.operator
+//                           ^ variable
+//                                   ^ property
+    $re = /a+/i
+//        ^ string.regexp
+//            ^ character.special
+    $hex = { 4D [2-4] }
+//           ^ number
+//              ^ string.special
+  condition:
+    any of them and count(log.entries) > 2s and true
+//  ^ keyword.repeat
+//      ^ keyword.operator
+//         ^ variable.builtin
+//                  ^ function.call
+//                        ^ variable.builtin
+//                                     ^ operator
+//                                       ^ number
+//                                              ^ boolean
+    and request.queryString.all("id") == STATIC
+//                          ^ function.method.call
+//                                       ^ constant
+}

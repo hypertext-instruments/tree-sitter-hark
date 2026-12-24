@@ -1,0 +1,9 @@
+# What `tree-sitter build` and `tree-sitter test` write
+/build/
+*.so
+*.dylib
+*.dll
+*.wasm
+
+# A HARK checkout that CI makes
+/hark/

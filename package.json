@@ -1,0 +1,10 @@
+{
+  "name": "tree-sitter-hark",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A Tree-sitter grammar for HARK, a rule language for matching HAR files",
+  "repository": "github:hypertext-instruments/tree-sitter-hark",
+  "license": "MIT",
+  "author": "Hypertext Instruments",
+  "type": "module"
+}

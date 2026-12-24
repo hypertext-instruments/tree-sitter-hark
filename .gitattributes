@@ -1,0 +1,4 @@
+* text=auto eol=lf
+
+# Written by `tree-sitter generate`.
+src/** linguist-generated=true -diff

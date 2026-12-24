@@ -1,0 +1,186 @@
+==================
+The smallest rule
+==================
+
+rule a { condition: true }
+
+---
+
+(source_file
+  (rule_declaration
+    name: (identifier)
+    body: (rule_body
+      (condition_section
+        (boolean)))))
+
+==================
+Every section
+==================
+
+private global rule full : tag1 tag2 {
+  meta:
+    description = "text"
+    revision = -3
+    reviewed = true
+  scope: log
+  patterns:
+    $a = "needle"
+  select:
+    posts = request.method == "POST"
+    gets = request.method == "GET"
+  condition:
+    posts -> gets
+}
+
+---
+
+(source_file
+  (rule_declaration
+    name: (identifier)
+    tags: (tags
+      (tag)
+      (tag))
+    body: (rule_body
+      (meta_section
+        (meta_entry
+          name: (identifier)
+          value: (string
+            (string_content)))
+        (meta_entry
+          name: (identifier)
+          value: (negative_number
+            (number)))
+        (meta_entry
+          name: (identifier)
+          value: (boolean)))
+      (scope_section
+        (scope))
+      (patterns_section
+        (pattern_definition
+          name: (pattern_identifier)
+          value: (string
+            (string_content))))
+      (select_section
+        (set_definition
+          name: (identifier)
+          value: (binary_expression
+            left: (field_expression
+              object: (identifier)
+              field: (field_identifier))
+            right: (string
+              (string_content))))
+        (set_definition
+          name: (identifier)
+          value: (binary_expression
+            left: (field_expression
+              object: (identifier)
+              field: (field_identifier))
+            right: (string
+              (string_content)))))
+      (condition_section
+        (sequence_expression
+          step: (identifier)
+          step: (identifier))))))
+
+==================
+Pattern kinds and modifiers
+==================
+
+rule a {
+  patterns:
+    $ = "text" nocase fullword private
+    $x = "key" xor
+    $y = "key" xor(0x01-0x1f) redact in request.body, response.headers["cookie"]
+    $r = /https?:\/\/[a-z]{2,}/im in response
+  condition:
+    any of them
+}
+
+---
+
+(source_file
+  (rule_declaration
+    name: (identifier)
+    body: (rule_body
+      (patterns_section
+        (pattern_definition
+          name: (pattern_identifier)
+          value: (string
+            (string_content))
+          (modifier)
+          (modifier)
+          (modifier))
+        (pattern_definition
+          name: (pattern_identifier)
+          value: (string
+            (string_content))
+          (modifier))
+        (pattern_definition
+          name: (pattern_identifier)
+          value: (string
+            (string_content))
+          (modifier
+            (xor_range
+              low: (number)
+              high: (number)))
+          (modifier)
+          (targets
+            (field_expression
+              object: (identifier)
+              field: (field_identifier))
+            (index_expression
+              object: (field_expression
+                object: (identifier)
+                field: (field_identifier))
+              index: (string
+                (string_content)))))
+        (pattern_definition
+          name: (pattern_identifier)
+          value: (regex
+            pattern: (regex_pattern)
+            flags: (regex_flags))
+          (targets
+            (identifier))))
+      (condition_section
+        (of_expression
+          quantifier: (quantifier)
+          patterns: (pattern_set))))))
+
+==================
+Byte patterns
+==================
+
+rule a {
+  patterns:
+    $b = { 4D5A ?? 4? ~00 [4] [2-6] (01 | 02 [1] (AA | BB)) }
+  condition:
+    $b
+}
+
+---
+
+(source_file
+  (rule_declaration
+    name: (identifier)
+    body: (rule_body
+      (patterns_section
+        (pattern_definition
+          name: (pattern_identifier)
+          value: (byte_pattern
+            (byte)
+            (byte)
+            (byte)
+            (byte)
+            (byte)
+            (byte_jump)
+            (byte_jump)
+            (byte_alternatives
+              (byte)
+              (byte)
+              (byte_jump)
+              (byte_alternatives
+                (byte)
+                (byte))))))
+      (condition_section
+        (pattern_test
+          pattern: (pattern_identifier))))))

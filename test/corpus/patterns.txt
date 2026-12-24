@@ -1,0 +1,90 @@
+==================
+A pattern in a place at an offset
+==================
+
+const x = $a in response.body at (0..1KB)
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (pattern_test
+      pattern: (pattern_identifier)
+      target: (field_expression
+        object: (identifier)
+        field: (field_identifier))
+      offset: (range
+        low: (number)
+        high: (number)))))
+
+==================
+An offset ends at an operator
+==================
+
+const x = $a at 0 + 1
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (binary_expression
+      left: (pattern_test
+        pattern: (pattern_identifier)
+        offset: (number))
+      right: (number))))
+
+==================
+Counts, offsets and lengths
+==================
+
+const x = #a in request > 2 and @a[1] < !a
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (binary_expression
+      left: (binary_expression
+        left: (match_count
+          pattern: (count_identifier)
+          target: (identifier))
+        right: (number))
+      right: (binary_expression
+        left: (match_offset
+          pattern: (offset_identifier)
+          index: (number))
+        right: (match_length
+          pattern: (length_identifier))))))
+
+==================
+Sets of patterns
+==================
+
+const x = any of them or 2 of ($a, $b*) in request or 50% of ($*)
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (binary_expression
+      left: (binary_expression
+        left: (of_expression
+          quantifier: (quantifier)
+          patterns: (pattern_set))
+        right: (of_expression
+          quantifier: (quantifier
+            (number))
+          patterns: (pattern_set
+            (pattern_identifier)
+            (pattern_wildcard))
+          target: (identifier)))
+      right: (of_expression
+        quantifier: (quantifier
+          (percentage
+            (number)))
+        patterns: (pattern_set
+          (pattern_wildcard))))))

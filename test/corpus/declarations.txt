@@ -1,0 +1,63 @@
+==================
+Include, import and constants
+==================
+
+include "common.hark"
+import "geo"
+const STATIC = ["js", "css"]
+
+---
+
+(source_file
+  (include_declaration
+    path: (string
+      (string_content)))
+  (import_declaration
+    name: (string
+      (string_content)))
+  (const_declaration
+    name: (identifier)
+    value: (list
+      (string
+        (string_content))
+      (string
+        (string_content)))))
+
+==================
+External values
+==================
+
+external string HOST
+external list OWN = ["shop.example"]
+
+---
+
+(source_file
+  (external_declaration
+    type: (type)
+    name: (identifier))
+  (external_declaration
+    type: (type)
+    name: (identifier)
+    default: (list
+      (string
+        (string_content)))))
+
+==================
+Comments
+==================
+
+// one
+/* two
+   * lines **/
+const x = 1 // end
+
+---
+
+(source_file
+  (comment)
+  (comment)
+  (const_declaration
+    name: (identifier)
+    value: (number))
+  (comment))
